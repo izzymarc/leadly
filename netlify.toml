@@ -1,0 +1,12 @@
+[build]
+  command = "npm ci && npm run build -w @leadly/web"
+  publish = "apps/web/dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# SPA — React Router client-side routes
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
