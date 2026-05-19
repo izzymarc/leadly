@@ -1,0 +1,33 @@
+# Deploy Leadly on Render — https://render.com
+services:
+  - type: web
+    name: leadly-api
+    runtime: node
+    buildCommand: npm install && npm run build -w @leadly/api
+    startCommand: npm run start -w @leadly/api
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DEMO_MODE
+        value: false
+      - key: WEB_APP_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: PAYSTACK_SECRET_KEY
+        sync: false
+      - key: INTERNAL_JOB_SECRET
+        generateValue: true
+
+  - type: web
+    name: leadly-web
+    runtime: static
+    buildCommand: npm install && npm run build -w @leadly/web
+    staticPublishPath: apps/web/dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false

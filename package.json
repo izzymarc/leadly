@@ -1,0 +1,23 @@
+{
+  "name": "leadly",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WhatsApp-native business tool for Nigerian SMEs",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspaces --if-present",
+    "dev:api": "npm run dev -w @leadly/api",
+    "dev:web": "npm run dev -w @leadly/web",
+    "build": "npm run build --workspaces --if-present",
+    "start:api": "npm run start -w @leadly/api",
+    "start": "npm run start:api",
+    "lint": "npm run lint --workspaces --if-present",
+    "setup": "npm install && node -e \"const fs=require('fs');['apps/api/.env','apps/web/.env'].forEach(f=>{if(!fs.existsSync(f))fs.copyFileSync(f+'.example',f)});console.log('Setup done')\""
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
