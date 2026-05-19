@@ -4,6 +4,14 @@ The Netlify site is **frontend only**. Sign-in calls `/api/auth/login`, which mu
 
 ## Option A — Render (recommended, free tier)
 
+### One-click deploy
+
+1. Open **[Deploy Leadly on Render](https://render.com/deploy?repo=https://github.com/izzymarc/leadly)** (sign in with your Render account).
+2. Click **Approve** to create services from `render.yaml`.
+3. Wait for **leadly-api** to show **Live** and copy its URL (e.g. `https://leadly-api-xxxx.onrender.com`).
+
+### Manual deploy
+
 1. Push this repo to GitHub (already done).
 2. Go to [render.com](https://render.com) → **New** → **Blueprint** or **Web Service**.
 3. Connect repo `izzymarc/leadly` and use `render.yaml`, or manually:

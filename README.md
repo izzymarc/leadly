@@ -1,5 +1,7 @@
 # Leadly
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/izzymarc/leadly)
+
 **Turn your WhatsApp into a business machine** — for Nigerian SMEs.
 
 Lead capture · Auto-reply · Follow-ups · Invoicing · Paystack payments · Revenue dashboard · WhatsApp chat import
