@@ -1,12 +1,19 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import {
+  IconHome,
+  IconReceipt,
+  IconSettings,
+  IconUpload,
+  IconUsers,
+} from "./Icons";
 import { useAuth } from "../context/AuthContext";
 
 const navItems = [
-  { to: "/dashboard", label: "Home", icon: "📊" },
-  { to: "/leads", label: "Leads", icon: "👥" },
-  { to: "/invoices", label: "Invoices", icon: "🧾" },
-  { to: "/import", label: "Import", icon: "📥" },
-  { to: "/settings", label: "Settings", icon: "⚙️" },
+  { to: "/dashboard", label: "Home", Icon: IconHome },
+  { to: "/leads", label: "Leads", Icon: IconUsers },
+  { to: "/invoices", label: "Invoices", Icon: IconReceipt },
+  { to: "/import", label: "Import", Icon: IconUpload },
+  { to: "/settings", label: "Settings", Icon: IconSettings },
 ];
 
 export function Layout() {
@@ -18,11 +25,11 @@ export function Layout() {
       <header className="app-header">
         <div>
           <p className="business-name">{business?.name ?? "Leadly"}</p>
-          <p className="plan-badge">{business?.plan ?? "free"} plan</p>
+          <span className="plan-badge">{business?.plan ?? "free"} plan</span>
         </div>
         <button
           type="button"
-          className="btn-text"
+          className="btn-ghost"
           onClick={() => {
             logout();
             navigate("/");
@@ -36,15 +43,15 @@ export function Layout() {
         <Outlet />
       </main>
 
-      <nav className="bottom-nav">
-        {navItems.map((item) => (
+      <nav className="bottom-nav" aria-label="Main navigation">
+        {navItems.map(({ to, label, Icon }) => (
           <NavLink
-            key={item.to}
-            to={item.to}
+            key={to}
+            to={to}
             className={({ isActive }) => `nav-item${isActive ? " active" : ""}`}
           >
-            <span className="nav-icon">{item.icon}</span>
-            <span>{item.label}</span>
+            <Icon />
+            <span>{label}</span>
           </NavLink>
         ))}
       </nav>

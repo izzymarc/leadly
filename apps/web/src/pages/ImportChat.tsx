@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../lib/api";
+import { IconUpload } from "../components/Icons";
+import { PageHeader } from "../components/PageHeader";
 
 export default function ImportChat() {
   const [ownerName, setOwnerName] = useState("Amaka");
@@ -39,18 +41,24 @@ export default function ImportChat() {
 
   return (
     <div className="page">
-      <h1>Import WhatsApp chats</h1>
-      <p className="subtitle">
-        Export chats from WhatsApp (More → Export chat), then upload .txt files here.
-      </p>
+      <PageHeader
+        title="Import chats"
+        subtitle="Upload exported WhatsApp .txt files to recover buried leads"
+      />
 
       <div className="card form-stack">
         <label>
           Your name in chats
           <input value={ownerName} onChange={(e) => setOwnerName(e.target.value)} placeholder="Amaka" />
         </label>
+
         <label className="file-upload">
-          <span className="btn btn-secondary">Choose .txt files</span>
+          <span className="file-upload-icon" aria-hidden>
+            <IconUpload />
+          </span>
+          <span className="file-upload-title">Drop or choose .txt files</span>
+          <span className="meta-text">WhatsApp → Chat → More → Export chat</span>
+          <span className="btn btn-secondary">Browse files</span>
           <input
             type="file"
             accept=".txt"
@@ -61,19 +69,29 @@ export default function ImportChat() {
         </label>
       </div>
 
-      {status === "loading" && <p>Processing with AI extraction…</p>}
+      {status === "loading" && (
+        <div className="card processing-card">
+          <div className="spinner spinner-sm" />
+          <p>Extracting leads with AI…</p>
+        </div>
+      )}
+
       {message && (
         <p className={`card ${status === "error" ? "error-card" : "success-card"}`}>{message}</p>
       )}
+
       {imported > 0 && (
         <Link to="/leads?source=imported" className="btn btn-primary full-width">
-          View imported leads
+          View imported leads ({imported})
         </Link>
       )}
 
       <div className="tip-card">
         <strong>Why import?</strong>
-        <p>WhatsApp API only captures new messages. Import unlocks months of buried leads on day one.</p>
+        <p>
+          The WhatsApp API only captures new messages. Importing past chats unlocks months of
+          conversations — and revenue — on day one.
+        </p>
       </div>
     </div>
   );

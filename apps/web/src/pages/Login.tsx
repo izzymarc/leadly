@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { Logo } from "../components/Logo";
 import { useAuth } from "../context/AuthContext";
 
 export default function Login() {
@@ -25,30 +26,61 @@ export default function Login() {
   }
 
   return (
-    <div className="auth-page">
-      <Link to="/" className="back-link">← Back</Link>
-      <h1>Welcome back</h1>
-      <p className="subtitle">Log in to manage your leads and payments</p>
+    <div className="auth-layout">
+      <aside className="auth-brand">
+        <Logo light />
+        <div>
+          <h2>Run your WhatsApp business like a pro</h2>
+          <p>
+            Capture every lead, send invoices, and get paid — without leaving the chat your customers already use.
+          </p>
+        </div>
+        <p style={{ fontSize: "0.8125rem", opacity: 0.5 }}>© 2026 Leadly</p>
+      </aside>
 
-      <form className="card auth-form" onSubmit={handleSubmit}>
-        {error && <p className="error">{error}</p>}
-        <label>
-          Email
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        </label>
-        <label>
-          Password
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-        </label>
-        <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? "Signing in…" : "Sign in"}
-        </button>
-      </form>
+      <div className="auth-page">
+        <Link to="/" className="back-link">← Back to home</Link>
+        <h1>Welcome back</h1>
+        <p className="subtitle">Sign in to your dashboard</p>
 
-      <p className="auth-footer">
-        New to Leadly? <Link to="/signup">Create account</Link>
-      </p>
-      <p className="demo-hint">Demo: demo@leadly.app / demo1234</p>
+        <form className="card auth-form" onSubmit={handleSubmit}>
+          {error && <p className="error">{error}</p>}
+          <div className="form-stack">
+            <label>
+              Email address
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@business.com"
+                required
+                autoComplete="email"
+              />
+            </label>
+            <label>
+              Password
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                required
+                autoComplete="current-password"
+              />
+            </label>
+          </div>
+          <button type="submit" className="btn btn-primary full-width" disabled={loading} style={{ marginTop: "0.5rem" }}>
+            {loading ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
+
+        <p className="auth-footer">
+          New to Leadly? <Link to="/signup">Create a free account</Link>
+        </p>
+        <p className="demo-hint">
+          <strong>Demo:</strong> demo@leadly.app / demo1234
+        </p>
+      </div>
     </div>
   );
 }

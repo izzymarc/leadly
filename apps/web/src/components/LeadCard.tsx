@@ -9,21 +9,28 @@ const statusClass: Record<Lead["status"], string> = {
 };
 
 export function LeadCard({ lead }: { lead: Lead }) {
+  const initial = lead.contactName.charAt(0).toUpperCase();
+
   return (
-    <Link to={`/leads/${lead.id}`} className="card lead-card">
+    <Link to={`/leads/${lead.id}`} className="card lead-card card-interactive">
       <div className="lead-card-header">
-        <strong>{lead.contactName}</strong>
+        <div className="lead-avatar">{initial}</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <strong>{lead.contactName}</strong>
+          {lead.source === "imported" && (
+            <span className="badge badge-imported" style={{ marginLeft: 6 }}>Imported</span>
+          )}
+        </div>
         <span className={`badge ${statusClass[lead.status]}`}>
           {LEAD_STATUS_LABELS[lead.status]}
         </span>
       </div>
-      {lead.source === "imported" && <span className="badge badge-imported">Imported</span>}
-      <p className="lead-preview">{lead.messagePreview}</p>
+      {lead.messagePreview && <p className="lead-preview">{lead.messagePreview}</p>}
       {lead.quotedPrice != null && (
-        <p className="lead-meta">Quoted: {formatNaira(lead.quotedPrice)}</p>
+        <p className="lead-meta">Quoted {formatNaira(lead.quotedPrice)}</p>
       )}
       {lead.recommendedAction && (
-        <p className="lead-action">→ {lead.recommendedAction}</p>
+        <p className="lead-action">{lead.recommendedAction}</p>
       )}
     </Link>
   );
