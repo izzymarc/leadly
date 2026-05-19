@@ -10,3 +10,4 @@ coverage/
 .vite/
 *.tsbuildinfo
 apps/api/data/db.json
+deploy.zip
