@@ -24,6 +24,12 @@ if (!existsSync(join(DIST, "index.html"))) {
   process.exit(1);
 }
 
+if (!process.env.LEADLY_API_URL && !process.env.VITE_API_URL) {
+  console.warn(
+    "Warning: LEADLY_API_URL not set — deploy will not proxy /api. Login on Netlify will 404 until API is hosted.",
+  );
+}
+
 async function walk(dir, base = dir) {
   const entries = await readdir(dir, { withFileTypes: true });
   const files = [];

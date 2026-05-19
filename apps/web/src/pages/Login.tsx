@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Logo } from "../components/Logo";
 import { useAuth } from "../context/AuthContext";
+import { isSupabaseAuth } from "../lib/supabase";
 
 export default function Login() {
   const { login } = useAuth();
@@ -77,8 +78,14 @@ export default function Login() {
         <p className="auth-footer">
           New to Leadly? <Link to="/signup">Create a free account</Link>
         </p>
+        {import.meta.env.PROD && !import.meta.env.VITE_API_URL && !isSupabaseAuth && (
+          <p className="error" style={{ marginTop: "1rem", fontSize: "0.875rem" }}>
+            Live sign-in needs a hosted API or Supabase. Use{" "}
+            <code>npm run dev:api</code> + <code>npm run dev:web</code> locally for the demo account.
+          </p>
+        )}
         <p className="demo-hint">
-          <strong>Demo:</strong> demo@leadly.app / demo1234
+          <strong>Demo (local):</strong> demo@leadly.app / demo1234
         </p>
       </div>
     </div>

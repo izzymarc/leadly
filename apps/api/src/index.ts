@@ -13,9 +13,23 @@ import { seedDemoData } from "./seed.js";
 
 const app = express();
 
+const corsOrigins = [
+  config.webAppUrl,
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "https://leadly-app.netlify.app",
+];
+
 app.use(
   cors({
-    origin: [config.webAppUrl, "http://localhost:5173", "http://127.0.0.1:5173"],
+    origin(origin, callback) {
+      if (!origin) return callback(null, true);
+      if (corsOrigins.includes(origin)) return callback(null, true);
+      if (/^https:\/\/[\w-]+--leadly-app\.netlify\.app$/.test(origin)) {
+        return callback(null, true);
+      }
+      callback(null, false);
+    },
     credentials: true,
   }),
 );

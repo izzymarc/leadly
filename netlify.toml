@@ -1,9 +1,12 @@
 [build]
-  command = "npm ci && npm run build -w @leadly/web"
+  command = "npm ci && node scripts/prepare-netlify.mjs && npm run build -w @leadly/web"
   publish = "apps/web/dist"
 
 [build.environment]
   NODE_VERSION = "20"
+
+# API proxy (when LEADLY_API_URL is set at build time) is written to apps/web/public/_redirects
+# and copied into dist — must run before SPA fallback.
 
 # SPA — React Router client-side routes
 [[redirects]]

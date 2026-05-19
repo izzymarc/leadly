@@ -9,7 +9,8 @@ import type {
   User,
 } from "@leadly/shared";
 
-const API_URL = import.meta.env.VITE_API_URL ?? "";
+/** Empty = same-origin (Vite dev proxy or Netlify /api proxy). */
+const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 
 function getToken(): string | null {
   return localStorage.getItem("leadly_token");
@@ -20,7 +21,8 @@ async function request<T>(
   options: RequestInit = {},
 ): Promise<T> {
   const token = getToken();
-  const res = await fetch(`${API_URL}${path}`, {
+  const url = `${API_URL}${path}`;
+  const res = await fetch(url, {
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -31,6 +33,11 @@ async function request<T>(
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
+    if (res.status === 404 && import.meta.env.PROD && !import.meta.env.VITE_API_URL) {
+      throw new Error(
+        "API is not connected. The site needs a hosted Leadly API (set LEADLY_API_URL on Netlify and redeploy).",
+      );
+    }
     throw new Error(data.error ?? data.message ?? `Request failed (${res.status})`);
   }
   return data as T;

@@ -11,6 +11,13 @@ if (-not $env:NETLIFY_AUTH_TOKEN) {
   exit 1
 }
 
+if (-not $env:LEADLY_API_URL -and -not $env:VITE_API_URL) {
+  Write-Host "Tip: Set LEADLY_API_URL to your hosted API (e.g. Render) so login works on Netlify." -ForegroundColor Yellow
+}
+
+Write-Host "Preparing Netlify redirects..." -ForegroundColor Green
+node scripts/prepare-netlify.mjs
+
 Write-Host "Building web app..." -ForegroundColor Green
 npm run build -w @leadly/web
 

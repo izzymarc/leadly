@@ -9,9 +9,9 @@ services:
       - key: NODE_ENV
         value: production
       - key: DEMO_MODE
-        value: false
+        value: true
       - key: WEB_APP_URL
-        sync: false
+        value: https://leadly-app.netlify.app
       - key: JWT_SECRET
         generateValue: true
       - key: SUPABASE_URL
