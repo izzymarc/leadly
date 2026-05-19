@@ -9,8 +9,8 @@ export const invoicesRouter = Router();
 
 invoicesRouter.use(requireAuth, requireBusiness);
 
-invoicesRouter.get("/", (req, res) => {
-  res.json({ invoices: store.listInvoices(req.businessId!) });
+invoicesRouter.get("/", async (req, res) => {
+  res.json({ invoices: await store.listInvoices(req.businessId!) });
 });
 
 const createSchema = z.object({
@@ -29,13 +29,13 @@ invoicesRouter.post("/", async (req, res) => {
     return;
   }
 
-  const lead = store.getLead(parsed.data.leadId);
+  const lead = await store.getLead(parsed.data.leadId);
   if (!lead || lead.businessId !== req.businessId) {
     res.status(404).json({ error: "Lead not found" });
     return;
   }
 
-  const business = store.getBusinessById(req.businessId!);
+  const business = await store.getBusinessById(req.businessId!);
   if (!business) {
     res.status(404).json({ error: "Business not found" });
     return;
@@ -68,7 +68,7 @@ invoicesRouter.post("/", async (req, res) => {
         to: lead.phone,
         body: msg,
       });
-      store.addMessage({ leadId: lead.id, direction: "outbound", body: msg });
+      await store.addMessage({ leadId: lead.id, direction: "outbound", body: msg });
     }
 
     res.status(201).json({ invoice });
@@ -78,14 +78,14 @@ invoicesRouter.post("/", async (req, res) => {
 });
 
 invoicesRouter.post("/:id/remind", async (req, res) => {
-  const invoice = store.getInvoice(req.params.id);
+  const invoice = await store.getInvoice(req.params.id);
   if (!invoice || invoice.businessId !== req.businessId) {
     res.status(404).json({ error: "Invoice not found" });
     return;
   }
 
-  const business = store.getBusinessById(req.businessId!);
-  const lead = store.getLead(invoice.leadId);
+  const business = await store.getBusinessById(req.businessId!);
+  const lead = await store.getLead(invoice.leadId);
   if (!business?.dialogApiKey || !lead || lead.phone.startsWith("import-")) {
     res.status(400).json({ error: "Cannot send reminder" });
     return;
@@ -97,7 +97,7 @@ invoicesRouter.post("/:id/remind", async (req, res) => {
     `Hi ${lead.contactName}! Friendly reminder: ₦${balance.toLocaleString("en-NG")} is still outstanding on invoice ${invoice.reference}. Pay here: ${invoice.paymentLink}`;
 
   await sendWhatsAppText({ apiKey: business.dialogApiKey, to: lead.phone, body: msg });
-  store.updateInvoice(invoice.id, { reminderSentAt: new Date().toISOString() });
+  await store.updateInvoice(invoice.id, { reminderSentAt: new Date().toISOString() });
 
   res.json({ ok: true });
 });

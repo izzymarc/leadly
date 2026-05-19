@@ -31,7 +31,7 @@ webhooksRouter.post("/whatsapp", async (req, res) => {
     const incoming = parseIncomingMessage(req.body);
     if (!incoming) return;
 
-    const business = store.getBusinessByWhatsAppId(incoming.businessPhoneId);
+    const business = await store.getBusinessByWhatsAppId(incoming.businessPhoneId);
     if (!business?.dialogApiKey) return;
 
     const apiKey = business.dialogApiKey;
@@ -41,7 +41,7 @@ webhooksRouter.post("/whatsapp", async (req, res) => {
     if (isOwner) {
       const command = parseInvoiceCommand(incoming.text);
       if (command) {
-        const leads = store.listLeads(business.id);
+        const leads = await store.listLeads(business.id);
         const lead = leads[0];
         if (lead) {
           const invoice = await createInvoiceRecord({
@@ -70,7 +70,7 @@ webhooksRouter.post("/whatsapp", async (req, res) => {
       }
 
       if (incoming.text.toLowerCase().startsWith("/status")) {
-        const stats = store.getStats(business.id);
+        const stats = await store.getStats(business.id);
         await sendWhatsAppText({
           apiKey,
           to: ownerPhone,
@@ -80,7 +80,7 @@ webhooksRouter.post("/whatsapp", async (req, res) => {
       return;
     }
 
-    const { leadId, isNew } = upsertLeadFromMessage({
+    const { leadId, isNew } = await upsertLeadFromMessage({
       businessId: business.id,
       contactName: incoming.name,
       phone: incoming.from,
@@ -89,7 +89,7 @@ webhooksRouter.post("/whatsapp", async (req, res) => {
 
     if (isNew && business.autoReplyMessage) {
       await sendWhatsAppText({ apiKey, to: incoming.from, body: business.autoReplyMessage });
-      store.addMessage({ leadId, direction: "outbound", body: business.autoReplyMessage });
+      await store.addMessage({ leadId, direction: "outbound", body: business.autoReplyMessage });
     }
 
     if (isNew) {
@@ -141,7 +141,7 @@ webhooksRouter.post("/paystack", async (req, res) => {
       body: `💰 Payment alert\n${receipt}`,
     });
 
-    const lead = store.getLead(invoice.leadId);
+    const lead = await store.getLead(invoice.leadId);
     if (lead && !lead.phone.startsWith("import-")) {
       await sendWhatsAppText({
         apiKey,

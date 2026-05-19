@@ -1,6 +1,5 @@
 import { Router } from "express";
 import { z } from "zod";
-import type { PlanTier } from "@leadly/shared";
 import { requireAuth, requireBusiness } from "../middleware/auth.js";
 import { store } from "../store/index.js";
 
@@ -28,20 +27,20 @@ const updateSchema = z.object({
   plan: z.enum(["free", "growth", "pro"]).optional(),
 });
 
-businessRouter.post("/", (req, res) => {
+businessRouter.post("/", async (req, res) => {
   const parsed = createSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.flatten() });
     return;
   }
 
-  const existing = store.getBusinessByOwner(req.user!.id);
+  const existing = await store.getBusinessByOwner(req.user!.id);
   if (existing) {
     res.status(409).json({ error: "Business already exists", business: existing });
     return;
   }
 
-  const business = store.createBusiness({
+  const business = await store.createBusiness({
     ownerId: req.user!.id,
     name: parsed.data.name,
     phone: parsed.data.phone,
@@ -56,8 +55,8 @@ businessRouter.post("/", (req, res) => {
   res.status(201).json({ business });
 });
 
-businessRouter.get("/", (req, res) => {
-  const business = store.getBusinessByOwner(req.user!.id);
+businessRouter.get("/", async (req, res) => {
+  const business = await store.getBusinessByOwner(req.user!.id);
   if (!business) {
     res.status(404).json({ error: "No business found" });
     return;
@@ -65,17 +64,17 @@ businessRouter.get("/", (req, res) => {
   res.json({ business });
 });
 
-businessRouter.patch("/", requireBusiness, (req, res) => {
+businessRouter.patch("/", requireBusiness, async (req, res) => {
   const parsed = updateSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.flatten() });
     return;
   }
 
-  const updated = store.updateBusiness(req.businessId!, parsed.data);
+  const updated = await store.updateBusiness(req.businessId!, parsed.data);
   res.json({ business: updated });
 });
 
-businessRouter.get("/stats", requireBusiness, (req, res) => {
-  res.json(store.getStats(req.businessId!));
+businessRouter.get("/stats", requireBusiness, async (req, res) => {
+  res.json(await store.getStats(req.businessId!));
 });

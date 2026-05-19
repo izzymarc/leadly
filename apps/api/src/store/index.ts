@@ -1,9 +1,20 @@
 import { config } from "../config.js";
 import { localStore } from "./local.js";
+import { supabaseStore } from "./supabase.js";
 
-export type Store = typeof localStore;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function toAsyncStore(impl: Record<string, (...args: any[]) => any>) {
+  return new Proxy(impl, {
+    get(target, prop: string) {
+      const value = target[prop];
+      if (typeof value !== "function") return value;
+      return (...args: unknown[]) => Promise.resolve(value.apply(target, args));
+    },
+  }) as typeof localStore;
+}
 
-/** Unified store — local JSON for demo; extend with Supabase adapter in production */
-export const store: Store = localStore;
+export const store = toAsyncStore(
+  (config.demoMode ? localStore : supabaseStore) as Record<string, (...args: never[]) => unknown>,
+);
 
 export const isDemoMode = config.demoMode;

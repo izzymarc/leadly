@@ -118,7 +118,7 @@ export async function createInvoiceRecord(params: {
     },
   });
 
-  return store.createInvoice({
+  return await store.createInvoice({
     businessId: params.businessId,
     leadId: params.leadId,
     reference,
@@ -136,7 +136,7 @@ export async function recordPayment(params: {
   reference: string;
   paidAmount: number;
 }) {
-  const invoice = store.getInvoiceByReference(params.reference);
+  const invoice = await store.getInvoiceByReference(params.reference);
   if (!invoice) return null;
 
   const newPaid = invoice.amountPaid + params.paidAmount;
@@ -144,8 +144,8 @@ export async function recordPayment(params: {
   const status =
     newPaid >= total ? "paid" : newPaid > 0 ? "partial" : invoice.status;
 
-  store.updateInvoice(invoice.id, { amountPaid: newPaid, status });
-  store.addPayment({
+  await store.updateInvoice(invoice.id, { amountPaid: newPaid, status });
+  await store.addPayment({
     invoiceId: invoice.id,
     amount: params.paidAmount,
     paystackReference: params.reference,
@@ -153,7 +153,7 @@ export async function recordPayment(params: {
   });
 
   if (status === "paid") {
-    store.updateLeadStatus(invoice.leadId, "converted");
+    await store.updateLeadStatus(invoice.leadId, "converted");
   }
 
   return { invoice: { ...invoice, amountPaid: newPaid, status }, business: invoice.business };

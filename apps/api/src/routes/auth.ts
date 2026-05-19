@@ -3,8 +3,10 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { config } from "../config.js";
+import { getSupabaseAuth, isSupabaseEnabled } from "../lib/supabase.js";
 import { requireAuth } from "../middleware/auth.js";
-import { store } from "../store/index.js";
+import { isDemoMode, store } from "../store/index.js";
+import { supabaseStore } from "../store/supabase.js";
 
 export const authRouter = Router();
 
@@ -27,13 +29,34 @@ authRouter.post("/signup", async (req, res) => {
   }
 
   const { email, password, phone } = parsed.data;
-  if (store.findUserByEmail(email)) {
+
+  if (isSupabaseEnabled() && !isDemoMode) {
+    try {
+      const existing = await store.findUserByEmail(email);
+      if (existing) {
+        res.status(409).json({ error: "Email already registered" });
+        return;
+      }
+      const user = await supabaseStore.createUser({ email, password, phone });
+      const { data, error } = await getSupabaseAuth().auth.signInWithPassword({ email, password });
+      if (error || !data.session) {
+        res.status(201).json({ user, token: null, message: "Account created. Please sign in." });
+        return;
+      }
+      res.status(201).json({ user, token: data.session.access_token });
+    } catch (e) {
+      res.status(400).json({ error: e instanceof Error ? e.message : "Signup failed" });
+    }
+    return;
+  }
+
+  if (await store.findUserByEmail(email)) {
     res.status(409).json({ error: "Email already registered" });
     return;
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
-  const user = store.createUser({ email, passwordHash, phone });
+  const user = await store.createUser({ email, passwordHash, phone });
   const token = jwt.sign({ id: user.id, email: user.email }, config.jwtSecret, {
     expiresIn: "30d",
   });
@@ -48,19 +71,43 @@ authRouter.post("/login", async (req, res) => {
     return;
   }
 
-  const record = store.findUserByEmail(parsed.data.email);
-  if (!record) {
+  const { email, password } = parsed.data;
+
+  if (isSupabaseEnabled() && !isDemoMode) {
+    try {
+      const { data, error } = await getSupabaseAuth().auth.signInWithPassword({ email, password });
+      if (error || !data.session || !data.user) {
+        res.status(401).json({ error: "Invalid email or password" });
+        return;
+      }
+      const user = await store.findUserById(data.user.id);
+      res.json({
+        user: user ?? {
+          id: data.user.id,
+          email: data.user.email ?? email,
+          createdAt: data.user.created_at,
+        },
+        token: data.session.access_token,
+      });
+    } catch {
+      res.status(401).json({ error: "Invalid email or password" });
+    }
+    return;
+  }
+
+  const record = await store.findUserByEmail(email);
+  if (!record || !("passwordHash" in record)) {
     res.status(401).json({ error: "Invalid email or password" });
     return;
   }
 
-  const valid = await bcrypt.compare(parsed.data.password, record.passwordHash);
+  const valid = await bcrypt.compare(password, (record as { passwordHash: string }).passwordHash);
   if (!valid) {
     res.status(401).json({ error: "Invalid email or password" });
     return;
   }
 
-  const { passwordHash: _, ...user } = record;
+  const { passwordHash: _, ...user } = record as { passwordHash: string } & { id: string; email: string };
   const token = jwt.sign({ id: user.id, email: user.email }, config.jwtSecret, {
     expiresIn: "30d",
   });
@@ -68,13 +115,12 @@ authRouter.post("/login", async (req, res) => {
   res.json({ user, token });
 });
 
-authRouter.get("/me", requireAuth, (req, res) => {
-  const user = store.findUserById(req.user!.id);
+authRouter.get("/me", requireAuth, async (req, res) => {
+  const user = await store.findUserById(req.user!.id);
   if (!user) {
     res.status(404).json({ error: "User not found" });
     return;
   }
-  const { passwordHash: _, ...safe } = user;
-  const business = store.getBusinessByOwner(user.id);
-  res.json({ user: safe, business: business ?? null });
+  const business = await store.getBusinessByOwner(user.id);
+  res.json({ user, business: business ?? null });
 });

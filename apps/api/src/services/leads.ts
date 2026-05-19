@@ -1,13 +1,13 @@
 import { PLAN_LIMITS } from "@leadly/shared";
 import { store } from "../store/index.js";
 
-export function upsertLeadFromMessage(params: {
+export async function upsertLeadFromMessage(params: {
   businessId: string;
   contactName: string;
   phone: string;
   messagePreview: string;
 }) {
-  const business = store.getBusinessById(params.businessId);
+  const business = await store.getBusinessById(params.businessId);
   if (!business) throw new Error("Business not found");
 
   const limits = PLAN_LIMITS[business.plan];
@@ -18,7 +18,7 @@ export function upsertLeadFromMessage(params: {
     throw new Error("Monthly lead limit reached. Upgrade to Growth plan.");
   }
 
-  const { lead, isNew } = store.upsertLead({
+  const { lead, isNew } = await store.upsertLead({
     businessId: params.businessId,
     contactName: params.contactName,
     phone: params.phone,
@@ -28,7 +28,7 @@ export function upsertLeadFromMessage(params: {
     lastInteractionAt: new Date().toISOString(),
   });
 
-  store.addMessage({
+  await store.addMessage({
     leadId: lead.id,
     direction: "inbound",
     body: params.messagePreview,
@@ -37,6 +37,6 @@ export function upsertLeadFromMessage(params: {
   return { leadId: lead.id, isNew };
 }
 
-export function getStaleLeads(hours: number) {
+export async function getStaleLeads(hours: number) {
   return store.getStaleLeads(hours);
 }

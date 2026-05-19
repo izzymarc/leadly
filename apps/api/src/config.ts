@@ -11,6 +11,7 @@ export const config = {
   jwtSecret: env("JWT_SECRET", "leadly-dev-secret-change-in-production"),
   supabaseUrl: env("SUPABASE_URL"),
   supabaseServiceKey: env("SUPABASE_SERVICE_ROLE_KEY"),
+  supabaseAnonKey: env("SUPABASE_ANON_KEY"),
   dialogApiUrl: env("DIALOG_API_URL", "https://waba-v2.360dialog.io"),
   dialogWebhookVerifyToken: env("DIALOG_WEBHOOK_VERIFY_TOKEN", "leadly-verify-token"),
   paystackSecretKey: env("PAYSTACK_SECRET_KEY"),

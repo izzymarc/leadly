@@ -17,7 +17,7 @@ const importSchema = z.object({
   ownerNameHint: z.string().optional(),
 });
 
-importsRouter.post("/chat", (req, res) => {
+importsRouter.post("/chat", async (req, res) => {
   const parsed = importSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.flatten() });
@@ -27,7 +27,7 @@ importsRouter.post("/chat", (req, res) => {
   const { fileName, rawText, ownerNameHint } = parsed.data;
   const businessId = req.businessId!;
 
-  const importRow = store.createImport({
+  const importRow = await store.createImport({
     businessId,
     fileName,
     status: "processing",
@@ -38,13 +38,13 @@ importsRouter.post("/chat", (req, res) => {
   const extracted = extractLeadFromChat(messages);
 
   if (!extracted) {
-    store.updateImport(importRow.id, { status: "failed" });
+    await store.updateImport(importRow.id, { status: "failed" });
     res.status(422).json({ error: "Could not extract lead from chat" });
     return;
   }
 
   const phone = `import-${extracted.contactName.toLowerCase().replace(/\s+/g, "-")}-${Date.now()}`;
-  const { lead } = store.upsertLead({
+  const { lead } = await store.upsertLead({
     businessId,
     contactName: extracted.contactName,
     phone,
@@ -58,14 +58,14 @@ importsRouter.post("/chat", (req, res) => {
   });
 
   for (const msg of messages.slice(-20)) {
-    store.addMessage({
+    await store.addMessage({
       leadId: lead.id,
       direction: msg.isOwner ? "outbound" : "inbound",
       body: msg.body,
     });
   }
 
-  store.updateImport(importRow.id, { status: "completed", leadsExtracted: 1 });
+  await store.updateImport(importRow.id, { status: "completed", leadsExtracted: 1 });
   res.json({ ok: true, lead, extracted });
 });
 
@@ -74,7 +74,7 @@ const bulkSchema = z.object({
   ownerNameHint: z.string().optional(),
 });
 
-importsRouter.post("/bulk", (req, res) => {
+importsRouter.post("/bulk", async (req, res) => {
   const parsed = bulkSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.flatten() });
@@ -93,7 +93,7 @@ importsRouter.post("/bulk", (req, res) => {
     }
 
     const phone = `import-${extracted.contactName.toLowerCase().replace(/\s+/g, "-")}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    store.upsertLead({
+    await store.upsertLead({
       businessId,
       contactName: extracted.contactName,
       phone,
@@ -108,7 +108,7 @@ importsRouter.post("/bulk", (req, res) => {
     results.push({ fileName: file.fileName, ok: true, contactName: extracted.contactName });
   }
 
-  store.createImport({
+  await store.createImport({
     businessId,
     fileName: `bulk-${parsed.data.files.length}-files`,
     status: "completed",
@@ -118,6 +118,6 @@ importsRouter.post("/bulk", (req, res) => {
   res.json({ results, imported: results.filter((r) => r.ok).length });
 });
 
-importsRouter.get("/history", (req, res) => {
-  res.json({ imports: store.listImports(req.businessId!) });
+importsRouter.get("/history", async (req, res) => {
+  res.json({ imports: await store.listImports(req.businessId!) });
 });

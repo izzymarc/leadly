@@ -3,11 +3,11 @@ import { getStaleLeads } from "../services/leads.js";
 import { sendWhatsAppText } from "../services/whatsapp.js";
 
 export async function runFollowUpJob(): Promise<number> {
-  const staleLeads = getStaleLeads(24);
+  const staleLeads = await getStaleLeads(24);
   let sent = 0;
 
   for (const lead of staleLeads) {
-    const business = store.getBusinessById(lead.businessId);
+    const business = await store.getBusinessById(lead.businessId);
     if (!business?.followUpMessage || !business.dialogApiKey) continue;
     if (lead.phone.startsWith("import-")) continue;
 
@@ -17,11 +17,11 @@ export async function runFollowUpJob(): Promise<number> {
       body: business.followUpMessage,
     });
 
-    store.upsertLead({
+    await store.upsertLead({
       ...lead,
       followUpSentAt: new Date().toISOString(),
     });
-    store.addMessage({ leadId: lead.id, direction: "outbound", body: business.followUpMessage });
+    await store.addMessage({ leadId: lead.id, direction: "outbound", body: business.followUpMessage });
     sent++;
   }
 

@@ -62,9 +62,11 @@ Demo mode uses a local JSON database (`apps/api/data/db.json`) — no Supabase r
 
 ## Production setup
 
+See **[SUPABASE-SETUP.md](./SUPABASE-SETUP.md)** for database + auth configuration.
+
 1. Run SQL migrations in `supabase/migrations/`
-2. Set `DEMO_MODE=false` and add Supabase + Paystack + 360Dialog keys in `apps/api/.env`
-3. Set `VITE_API_URL` in `apps/web/.env`
+2. Set `DEMO_MODE=false` and Supabase keys in `apps/api/.env` (see `SUPABASE-SETUP.md`)
+3. Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_API_URL` in `apps/web/.env`
 4. Register webhooks:
    - WhatsApp: `https://your-api/webhooks/whatsapp`
    - Paystack: `https://your-api/webhooks/paystack`

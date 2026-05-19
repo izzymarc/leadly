@@ -16,7 +16,8 @@
     "start": "npm run start:api",
     "deploy:netlify": "npm run build -w @leadly/web && netlify deploy --prod --dir=apps/web/dist --site=f796a809-8df3-47f1-bf0e-448150ce004e",
     "lint": "npm run lint --workspaces --if-present",
-    "setup": "npm install && node -e \"const fs=require('fs');['apps/api/.env','apps/web/.env'].forEach(f=>{if(!fs.existsSync(f))fs.copyFileSync(f+'.example',f)});console.log('Setup done')\""
+    "setup": "npm install && node -e \"const fs=require('fs');['apps/api/.env','apps/web/.env'].forEach(f=>{if(!fs.existsSync(f))fs.copyFileSync(f+'.example',f)});console.log('Setup done')\"",
+    "supabase:bootstrap": "node scripts/supabase-bootstrap.mjs"
   },
   "engines": {
     "node": ">=20"
